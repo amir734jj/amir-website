@@ -13,9 +13,11 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="AddressFormatter.Core" Version="2.0.2" />
     <PackageReference Include="AngleSharp" Version="1.11.3" />
     <PackageReference Include="CaseExtensions" Version="1.1.0" />
     <PackageReference Include="CommandLineParser" Version="2.9.1" />
+    <PackageReference Include="libphonenumber-csharp" Version="9.0.46" />
     <PackageReference Include="Markdig" Version="1.8.0" />
     <PackageReference Include="Microsoft.AspNetCore.SignalR.Protocols.NewtonsoftJson" Version="11.0.1" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />

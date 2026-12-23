@@ -9,7 +9,7 @@ projects:
     description: "A library for managing IceCast stream subscriptions, enabling reactive data flow patterns for real-time event processing."
     github_url: "https://github.com/amir734jj/stream-subscription"
     website_url: "https://stream.hesamian.com"
-    blog_url: "https://amir.hesamian.com/posts/stream-subscription/"
+    blog_url: "/posts/stream-subscription/"
     image: "./images/stream.png"
 
   - name: "Encrypted File Server"
@@ -34,7 +34,7 @@ projects:
     description: "A real-time chat application using symmetric key cryptography for encrypted communication."
     github_url: "https://github.com/amir734jj/symmetric-crypto-chat-room"
     website_url: "https://chat.hesamian.com"
-    blog_url: "https://amir.hesamian.com/posts/stun-turn/"
+    blog_url: "/posts/stun-turn/"
     image: "./images/chat.png"
 
   - name: "Amir Website"
@@ -47,14 +47,14 @@ projects:
     description: "Simple read only kiosk website to be displayed on a TV in an office building."
     github_url: "https://github.com/amir734jj/kiosk"
     website_url: "https://kiosk.hesamian.com"
-    blog_url: "https://amir.hesamian.com/posts/kiosk-application/"
+    blog_url: "/posts/kiosk-application/"
     image: "./images/kiosk.png"
 
   - name: "Service Fabric Lease Simulation"
     description: "An interactive visual simulator for exploring Service Fabric lease relationships, heartbeat exchanges, and federation ring formation."
     github_url: "https://github.com/amir734jj/dotnet-lease-simulation"
     website_url: "https://lease-simulation.hesamian.com"
-    blog_url: "https://amir.hesamian.com/posts/service-fabric-lease/"
+    blog_url: "/posts/service-fabric-lease/"
     image: "./images/lease.png"
 
 libraries:

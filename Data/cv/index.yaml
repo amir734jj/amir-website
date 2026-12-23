@@ -5,25 +5,33 @@ title: "Amir Hesamian - CV"
 description: "Microsoft software engineer specializing in distributed systems and compilers, with a Ph.D. in Computer Science from UW-Milwaukee."
 pdf:
   output: amir-hesamian-cv.pdf
-  font_family: "Latin Modern Roman"
+  font_family: "DejaVu Serif"
   font_files:
-    - fonts/lmroman10-regular.otf
-    - fonts/lmroman10-bold.otf
-    - fonts/lmroman10-italic.otf
-    - fonts/lmroman10-bolditalic.otf
+    - fonts/DejaVuSerif.ttf
+    - fonts/DejaVuSerif-Bold.ttf
+    - fonts/DejaVuSerif-Italic.ttf
+    - fonts/DejaVuSerif-BoldItalic.ttf
+    - fonts/DejaVuSans.ttf
 
 name: "Seyedamirhossein Hesamian (Amir)"
 tagline: "Software Engineer · Compilers · Distributed Systems"
 profile_image: "profile.jpg"
 
 contact:
-  address: "4944 N Santa Monica Blvd, Whitefish Bay, WI 53217"
+  address:
+    house_number: "4944"
+    road: "N Santa Monica Blvd"
+    city: "Whitefish Bay"
+    state: "WI"
+    postcode: "53217"
+    country_code: "US"
   email: "Hesamian@uwm.edu"
   github_label: "github.com/amir734jj"
   github_url: "https://github.com/amir734jj"
   linkedin_label: "linkedin.com/in/hesamian"
   linkedin_url: "https://linkedin.com/in/hesamian"
   phone: "(414) 736-2240"
+  phone_region: "US"
 
 education:
   - school: "University of Wisconsin-Milwaukee"

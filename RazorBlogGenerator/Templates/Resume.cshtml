@@ -1,11 +1,25 @@
 @inherits RazorLight.TemplatePage<RenderContext>
 @using Markdig
+@using PhoneNumbers
 @using RazorBlogGenerator.Models
 @using RazorBlogGenerator.Models.CV
 @model RenderContext
 @{
   var cv = (ResumeModel)Model.Page;
-  var addressBreak = cv.Contact.Address.IndexOf(", ", StringComparison.Ordinal);
+  var addressLines = cv.Contact.Address is null
+    ? Array.Empty<string>()
+    : AddressFormatterService.FormatLines(cv.Contact.Address);
+  string phoneUri = null;
+  if (!string.IsNullOrWhiteSpace(cv.Contact.Phone))
+  {
+    var phoneUtil = PhoneNumberUtil.GetInstance();
+    var phoneNumber = phoneUtil.Parse(cv.Contact.Phone, cv.Contact.PhoneRegion);
+    if (!phoneUtil.IsValidNumber(phoneNumber))
+    {
+      throw new InvalidOperationException("The CV contact phone number is invalid.");
+    }
+    phoneUri = phoneUtil.Format(phoneNumber, PhoneNumberFormat.RFC3966);
+  }
   var inlineMarkdown = new MarkdownPipelineBuilder().DisableHtml().Build();
 }
 
@@ -19,6 +33,7 @@
   @@page {
     size: letter portrait;
     margin: .48in .58in .5in;
+    font-family: "DejaVu Sans", sans-serif;
     @@bottom-left { content: "Seyedamirhossein Hesamian"; color: #555; font-size: 7.5pt; }
     @@bottom-right { content: counter(page) " / " counter(pages); color: #555; font-size: 7.5pt; }
   }
@@ -41,6 +56,7 @@
   .cv-print-role { break-after: avoid; font-style: normal; font-weight: 700; margin-top: 4pt !important; }
   .cv-print ul { margin: 2.5pt 0 0 16pt; padding: 0; }
   .cv-print li { break-inside: avoid; margin: 0 0 1.5pt; padding-left: 2pt; }
+  .cv-print li > p { display: inline; }
   .cv-screen li > p { margin: 0; }
   .cv-page-break { break-before: page; }
   @if (Model.IsPdf)
@@ -57,20 +73,23 @@
     <p class="cv-print-tagline">@cv.Tagline</p>
     <div class="cv-print-contact">
       <div>
-        @if (addressBreak >= 0)
+        @if (addressLines.Length > 0)
         {
-          <p>@cv.Contact.Address[..addressBreak]<br />@cv.Contact.Address[(addressBreak + 2)..]</p>
-        }
-        else
-        {
-          <p>@cv.Contact.Address</p>
+          <p>@for (var i = 0; i < addressLines.Length; i++)
+          {
+            if (i > 0) { <br /> }
+            @addressLines[i]
+          }</p>
         }
       </div>
       <div class="cv-print-contact-right">
         <p>E-mail: <a href="mailto:@cv.Contact.Email">@cv.Contact.Email</a></p>
         <p>GitHub: <a href="@cv.Contact.GithubUrl">@cv.Contact.GithubLabel</a></p>
         <p>LinkedIn: <a href="@cv.Contact.LinkedinUrl">@cv.Contact.LinkedinLabel</a></p>
-        <p>Phone #: @cv.Contact.Phone</p>
+        @if (phoneUri is not null)
+        {
+          <p>Phone #: <a href="@phoneUri">@cv.Contact.Phone</a></p>
+        }
       </div>
     </div>
   </header>
@@ -166,11 +185,17 @@
     </div>
   </div>
   <div class="d-flex flex-wrap gap-3 mt-3">
-    <span><i class="bi bi-geo-alt"></i> @cv.Contact.Address</span>
+    @if (addressLines.Length > 0)
+    {
+      <span><i class="bi bi-geo-alt"></i> @string.Join(", ", addressLines)</span>
+    }
     <a href="mailto:@cv.Contact.Email"><i class="bi bi-envelope"></i> @cv.Contact.Email</a>
     <a href="@cv.Contact.GithubUrl" target="_blank" rel="noopener"><i class="bi bi-github"></i> @cv.Contact.GithubLabel</a>
     <a href="@cv.Contact.LinkedinUrl" target="_blank" rel="noopener"><i class="bi bi-linkedin"></i> @cv.Contact.LinkedinLabel</a>
-    <a href="tel:@cv.Contact.Phone"><i class="bi bi-telephone"></i> @cv.Contact.Phone</a>
+    @if (phoneUri is not null)
+    {
+      <a href="@phoneUri"><i class="bi bi-telephone"></i> @cv.Contact.Phone</a>
+    }
   </div>
 </div>
 

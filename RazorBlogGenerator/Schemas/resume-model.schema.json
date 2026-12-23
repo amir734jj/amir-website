@@ -6,7 +6,14 @@
       "type": "object",
       "properties": {
         "address": {
-          "type": "string"
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/definitions/AddressData"
+            }
+          ]
         },
         "email": {
           "type": "string"
@@ -24,7 +31,58 @@
           "type": "string"
         },
         "phone": {
-          "type": "string"
+          "type": [
+            "null",
+            "string"
+          ]
+        },
+        "phone_region": {
+          "type": [
+            "null",
+            "string"
+          ]
+        }
+      }
+    },
+    "AddressData": {
+      "type": "object",
+      "required": [
+        "country_code"
+      ],
+      "properties": {
+        "house_number": {
+          "type": [
+            "null",
+            "string"
+          ]
+        },
+        "road": {
+          "type": [
+            "null",
+            "string"
+          ]
+        },
+        "city": {
+          "type": [
+            "null",
+            "string"
+          ]
+        },
+        "state": {
+          "type": [
+            "null",
+            "string"
+          ]
+        },
+        "postcode": {
+          "type": [
+            "null",
+            "string"
+          ]
+        },
+        "country_code": {
+          "type": "string",
+          "minLength": 1
         }
       }
     },
