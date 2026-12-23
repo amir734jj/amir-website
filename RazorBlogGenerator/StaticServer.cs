@@ -8,14 +8,14 @@ public static class StaticServer
     public static async Task RunAsync(string distDir, int port)
     {
         var fullPath = Path.GetFullPath(distDir);
-        if (!Directory.Exists(fullPath) || Directory.GetFiles(fullPath, "*", SearchOption.AllDirectories).Length == 0)
+        if (!Directory.Exists(fullPath) || !Directory.EnumerateFiles(fullPath, "*", SearchOption.AllDirectories).Any())
         {
             Log.Error("Directory not found or empty: {Path}", fullPath);
             Environment.ExitCode = 1;
             return;
         }
 
-        var builder = WebApplication.CreateBuilder();
+        var builder = WebApplication.CreateSlimBuilder();
         builder.Logging.ClearProviders();
 
         var app = builder.Build();
