@@ -1,11 +1,11 @@
-FROM mcr.microsoft.com/dotnet/sdk:10.0-preview-alpine AS build
+FROM mcr.microsoft.com/dotnet/sdk:11.0-alpine AS build
 WORKDIR /src
 
 COPY . .
 RUN dotnet restore RazorBlogGenerator/RazorBlogGenerator.csproj
 RUN dotnet publish RazorBlogGenerator/RazorBlogGenerator.csproj -c Release -o /app
 
-FROM mcr.microsoft.com/dotnet/aspnet:10.0-preview-alpine AS generate
+FROM mcr.microsoft.com/dotnet/aspnet:11.0-alpine AS generate
 WORKDIR /app
 COPY --from=build /app .
 RUN apk add --no-cache font-dejavu
@@ -13,7 +13,7 @@ RUN apk add --no-cache font-dejavu
 RUN dotnet RazorBlogGenerator.dll validate
 RUN dotnet RazorBlogGenerator.dll build -o /site
 
-FROM mcr.microsoft.com/dotnet/aspnet:10.0-preview-alpine
+FROM mcr.microsoft.com/dotnet/aspnet:11.0-alpine
 WORKDIR /app
 COPY --from=generate /app .
 COPY --from=generate /site /app/dist
