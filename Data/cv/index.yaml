@@ -77,7 +77,7 @@ experience:
       - name: "Azure Core/OneFleet Service Fabric"
         period: "April 2024 - Present"
         bullets:
-          - "Working with the Azure Storage team to deliver self-reconfiguring services that combine the scalability, automatic failover, and zero-downtime rolling upgrades of Service Fabric with the fundamentals of Azure Storage, scaling Azure Storage to 10K+ node clusters (March 2026 - Present)."
+          - "Working with the Azure Storage team to deliver Self-Reconfiguring services (alternative to traditional stateless and stateful services) that combine the scalability, automatic failover, and zero-downtime rolling upgrades of Service Fabric with the fundamentals of Azure Storage, scaling Azure Storage to 10K+ node clusters (March 2026 - Present)."
           - "Moved to Service Fabric system services and focused on the FailoverManager system service that maintains the quorums and orchestrates replicas and services (August 2025 - Present)."
           - "Worked on the Service Fabric Hosting and Observability team, fixing many backlog and long-standing bugs and features including Babeltrace (through August 2025)."
           - "Serve as an on-call engineer for Triage and Hosting plus Failover-related incidents, handling both mitigation and RCA."
