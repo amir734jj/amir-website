@@ -50,13 +50,13 @@ education:
 
 skills:
   - category: "Languages"
-    value: "C#, C, C++, Java, JavaScript, TypeScript, Scala, SQL, Prolog, MIPS, Python, Ruby, F#, and SML"
+    value: "C#, C, C++, Java, JavaScript, TypeScript, Scala, SQL, Prolog, MIPS, Python, Ruby, and F#"
   - category: "Front-end"
-    value: "HTML, CSS, Angular, React, Svelte, Blazor"
+    value: "HTML, CSS, Angular, React, Blazor"
   - category: "Back-end"
-    value: ".NET, Node.js, Express.js, Django, Flask, and Spring Boot"
+    value: ".NET, Node.js, Express.js, Nest.js, Django, Flask, and Spring Boot"
   - category: "Database"
-    value: "SQL, MongoDB, Cosmos DB, Azure Blob, and Azure Table Storage"
+    value: "SQL, PostgreSQL, MongoDB, Cosmos DB, Azure Blob, and Azure Table Storage"
 
 experience:
   - company: "Microsoft"
@@ -131,7 +131,7 @@ experience:
     period: "January 2017 - October 2017"
     roles:
       - bullets:
-          - "Worked as part of the digital team, using jQuery, Backbone.js (legacy), AngularJS, and Foundation to upgrade the existing e-commerce website, BradyID.com, and componentize JavaScript code."
+          - "Worked as part of the digital team, using jQuery, Backbone.js (legacy), AngularJS, and Foundation to upgrade the existing e-commerce website, [BradyID.com](https://www.bradyid.com), and componentize JavaScript code."
           - "Created a single-page JavaScript app for product search and narrowed down categories and subcategories by interacting with the Elasticsearch API."
           - "Contributed to making the website mobile responsive using CSS, SASS, and flexbox."
           - "Converted legacy Backbone.js code to Angular.js."
@@ -187,7 +187,7 @@ honors:
   - "First place in the first round of the Northwestern Mutual Fusion Hackathon 2018, out of more than 120 teams"
 
 activities:
-  - "Volunteered to develop the Tour of Milwaukee website (MilwaukeeInternationals.com) to facilitate the annual UW-Milwaukee city tour for new international university students."
+  - "Volunteered to develop the Tour of Milwaukee website ([MilwaukeeInternationals.com](https://milwaukeeinternationals.com)) to facilitate the annual UW-Milwaukee city tour for new international university students."
   - "Participated in the Northwestern Mutual ML Hackathon to build a social network analyzer app using polynomial regression, NLP sentiment analysis, and keyphrase detection."
 
 work_authorization: "Naturalized U.S. citizen (naturalized in 2015)"
