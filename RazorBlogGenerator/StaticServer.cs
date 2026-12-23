@@ -42,7 +42,7 @@ public static class StaticServer
                 path = lower;
             }
 
-                if (!path.EndsWith('/') && !Path.HasExtension(path))
+            if (!path.EndsWith('/') && !Path.HasExtension(path))
             {
                 var candidate = path + "/index.html";
                 if (fileProvider.GetFileInfo(candidate.TrimStart('/')).Exists)
