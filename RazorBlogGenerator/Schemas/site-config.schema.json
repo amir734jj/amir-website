@@ -6,6 +6,9 @@
     "site_name": {
       "type": "string"
     },
+    "site_url": {
+      "type": "string"
+    },
     "footer_text": {
       "type": "string"
     },

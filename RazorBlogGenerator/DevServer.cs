@@ -1,6 +1,8 @@
 using AngleSharp.Html;
 using AngleSharp.Html.Parser;
 using Microsoft.AspNetCore.SignalR;
+using Microsoft.AspNetCore.SignalR.Protocol;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Serilog;
 
 namespace RazorBlogGenerator;
@@ -49,7 +51,9 @@ public static class DevServer
 
         var builder = WebApplication.CreateBuilder();
         builder.Logging.ClearProviders();
-        builder.Services.AddSignalR();
+        var signalR = builder.Services.AddSignalR();
+        builder.Services.RemoveAll<IHubProtocol>();
+        signalR.AddNewtonsoftJsonProtocol();
         var app = builder.Build();
 
         _hubContext = app.Services.GetRequiredService<IHubContext<LiveReloadHub>>();

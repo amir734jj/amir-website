@@ -70,6 +70,9 @@
     },
     "ExperienceData": {
       "type": "object",
+      "required": [
+        "status"
+      ],
       "properties": {
         "company": {
           "type": "string"
@@ -83,6 +86,9 @@
         "period": {
           "type": "string"
         },
+        "status": {
+          "$ref": "#/definitions/EmploymentStatus"
+        },
         "page_break_before": {
           "type": "boolean"
         },
@@ -93,6 +99,18 @@
           }
         }
       }
+    },
+    "EmploymentStatus": {
+      "type": "string",
+      "description": "",
+      "x-enumNames": [
+        "Current",
+        "Former"
+      ],
+      "enum": [
+        "Current",
+        "Former"
+      ]
     },
     "RoleData": {
       "type": "object",
@@ -176,6 +194,9 @@
       "type": "object",
       "properties": {
         "name": {
+          "type": "string"
+        },
+        "description": {
           "type": "string"
         },
         "tagline": {

@@ -2,6 +2,7 @@
 model: ResumeModel
 template: Resume.cshtml
 title: "Amir Hesamian - CV"
+description: "Microsoft software engineer specializing in distributed systems and compilers, with a Ph.D. in Computer Science from UW-Milwaukee."
 pdf:
   output: amir-hesamian-cv.pdf
   font_family: "Latin Modern Roman"
@@ -63,6 +64,7 @@ experience:
     location: "Redmond, WA (Remote since Jan 2022)"
     title: "Software Engineer II"
     period: "April 2021 - Present"
+    status: Current
     roles:
       - name: "Azure Core/OneFleet Service Fabric"
         period: "April 2024 - Present"
@@ -90,6 +92,7 @@ experience:
     location: "Milwaukee, WI"
     title: "Adjunct Instructor"
     period: "January 2022 - May 2022"
+    status: Former
     roles:
       - bullets:
           - "Instructor for the Introduction to Compilers course (CS-655)."
@@ -101,6 +104,7 @@ experience:
     location: "Milwaukee, WI"
     title: "Full-Stack Software Engineer"
     period: "November 2017 - March 2021"
+    status: Former
     roles:
       - bullets:
           - "Utilized MongoDB, .NET Core, and React/Redux to build a bond benchmarking application."
@@ -121,6 +125,7 @@ experience:
     location: "Milwaukee, WI"
     title: "Graduate Teaching Assistant"
     period: "September 2019 - May 2020"
+    status: Former
     roles:
       - bullets:
           - "CS-351: Data Structures and Algorithms."
@@ -130,6 +135,7 @@ experience:
     location: "Milwaukee, WI"
     title: "Software Developer"
     period: "January 2017 - October 2017"
+    status: Former
     roles:
       - bullets:
           - "Worked as part of the digital team, using jQuery, Backbone.js (legacy), AngularJS, and Foundation to upgrade the existing e-commerce website, [BradyID.com](https://www.bradyid.com), and componentize JavaScript code."
@@ -144,6 +150,7 @@ experience:
     location: "Milwaukee, WI"
     title: "Graduate Teaching Assistant"
     period: "September 2015 - May 2017"
+    status: Former
     roles:
       - name: "CS-315: Assembly Language Programming - MIPS"
         bullets:
@@ -156,6 +163,7 @@ experience:
     location: "Milwaukee, WI"
     title: "Intern Internet Application Developer"
     period: "June 2015 - August 2015"
+    status: Former
     roles:
       - name: "OBA Project (Scrum Team)"
         bullets:
@@ -168,6 +176,7 @@ experience:
     location: "Milwaukee, WI"
     title: "Undergraduate Researcher"
     period: "May 2013 - May 2015"
+    status: Former
     roles:
       - bullets:
           - "Worked with Dr. Pradeep Rohatgi (Distinguished Professor) to implement MAGMA and SolidWorks software to simulate the solidification of different materials and taught graduate students how to use the software, applying computational geometry and differential equations."
@@ -176,6 +185,7 @@ experience:
     location: "Wauwatosa, WI"
     title: "IT Specialist"
     period: "July 2011 - August 2011"
+    status: Former
     roles:
       - bullets:
           - "Worked with Active Directory and Microsoft Deployment Services to deploy Windows 7 on high school computers."

@@ -1,10 +1,19 @@
 @inherits RazorLight.TemplatePage<RenderContext>
 @using RazorBlogGenerator.Models
+@using RazorBlogGenerator.Models.CV
 @model RenderContext
 @{
-    var description = Model.Page is PostModel postModel ? postModel.Excerpt : Model.Site.SiteName;
+    var description = Model.Page switch
+    {
+        ResumeModel resume when !string.IsNullOrWhiteSpace(resume.Description) => resume.Description,
+        PostModel postModel => postModel.Excerpt,
+        _ => Model.Site.SiteName
+    };
     var pageTitle = Model.Page.Title;
     var siteName = Model.Site.SiteName;
+    var pageUrl = string.IsNullOrWhiteSpace(Model.Site.SiteUrl)
+        ? Model.Page.Route
+        : new Uri(new Uri(Model.Site.SiteUrl, UriKind.Absolute), Model.Page.Route).AbsoluteUri;
     var crumbs = Model.GetBreadcrumbs();
     var pdfFontFamily = Model.Page.Pdf?.FontFamily ?? "Arial";
 }
@@ -17,12 +26,13 @@
   <meta name="description" content="@description" />
   <meta name="author" content="@siteName" />
   <meta name="robots" content="index, follow" />
-  <link rel="canonical" href="@Model.Page.Route" />
+  <link rel="canonical" href="@pageUrl" />
 
   <meta property="og:type" content="website" />
   <meta property="og:title" content="@pageTitle" />
   <meta property="og:description" content="@description" />
   <meta property="og:site_name" content="@siteName" />
+  <meta property="og:url" content="@pageUrl" />
 
   <meta name="twitter:card" content="summary" />
   <meta name="twitter:title" content="@pageTitle" />

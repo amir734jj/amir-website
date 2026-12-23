@@ -1,4 +1,5 @@
 using Microsoft.Extensions.FileProviders;
+using Newtonsoft.Json;
 using Serilog;
 
 namespace RazorBlogGenerator;
@@ -20,7 +21,8 @@ public static class StaticServer
 
         var app = builder.Build();
 
-        app.MapGet("/health", () => Results.Ok(new { status = "healthy" }));
+        var healthResponse = JsonConvert.SerializeObject(new { status = "healthy" });
+        app.MapGet("/health", () => Results.Content(healthResponse, "application/json; charset=utf-8"));
         ConfigureStaticServing(app, fullPath);
 
         Log.Information("Serving {Path} at http://localhost:{Port}", fullPath, port);

@@ -6,6 +6,7 @@ namespace RazorBlogGenerator.Models.CV;
 public class ResumeModel : ContentPage
 {
     public string Name { get; set; } = null!;
+    public string Description { get; set; } = string.Empty;
     public string Tagline { get; set; } = null!;
     public string? ProfileImage { get; set; }
     public ContactData Contact { get; set; } = null!;

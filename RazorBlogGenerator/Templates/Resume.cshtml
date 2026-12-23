@@ -9,6 +9,11 @@
   var inlineMarkdown = new MarkdownPipelineBuilder().DisableHtml().Build();
 }
 
+@if (!Model.IsPdf)
+{
+  <script type="application/ld+json">@Raw(ProfileSchemaService.Serialize(cv, Model.Site.SiteUrl))</script>
+}
+
 <style>
   .cv-print { display: none; }
   @@page {
@@ -44,7 +49,9 @@
   }
 </style>
 
-<article class="cv-print" lang="en" aria-hidden="@(!Model.IsPdf)">
+@if (Model.IsPdf)
+{
+<article class="cv-print" lang="en">
   <header class="cv-print-header">
     <h1>@cv.Name</h1>
     <p class="cv-print-tagline">@cv.Tagline</p>
@@ -141,8 +148,11 @@
     <ul><li>@cv.WorkAuthorization</li></ul>
   </section>
 </article>
+}
 
-<div class="cv-screen">
+@if (!Model.IsPdf)
+{
+<article class="cv-screen">
 <div class="bg-light border rounded-3 p-4 mb-4 cv-header">
   <div class="d-flex flex-wrap align-items-center gap-4">
     @if (!string.IsNullOrWhiteSpace(cv.ProfileImage))
@@ -248,4 +258,5 @@
     </div>
   </div>
 </div>
-</div>
+</article>
+}

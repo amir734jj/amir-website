@@ -1,5 +1,6 @@
 # $schema: ../RazorBlogGenerator/Schemas/site-config.schema.json
 site_name: "Journal"
+site_url: "https://amir.hesamian.com"
 footer_text: "Amir Hesamian"
 
 navbar:
