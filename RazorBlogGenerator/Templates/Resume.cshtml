@@ -1,10 +1,12 @@
 @inherits RazorLight.TemplatePage<RenderContext>
+@using Markdig
 @using RazorBlogGenerator.Models
 @using RazorBlogGenerator.Models.CV
 @model RenderContext
 @{
   var cv = (ResumeModel)Model.Page;
   var addressBreak = cv.Contact.Address.IndexOf(", ", StringComparison.Ordinal);
+  var inlineMarkdown = new MarkdownPipelineBuilder().DisableHtml().Build();
 }
 
 <style>
@@ -34,6 +36,7 @@
   .cv-print-role { break-after: avoid; font-style: normal; font-weight: 700; margin-top: 4pt !important; }
   .cv-print ul { margin: 2.5pt 0 0 16pt; padding: 0; }
   .cv-print li { break-inside: avoid; margin: 0 0 1.5pt; padding-left: 2pt; }
+  .cv-screen li > p { margin: 0; }
   .cv-page-break { break-before: page; }
   @if (Model.IsPdf)
   {
@@ -114,7 +117,7 @@
             <ul>
               @foreach (var bullet in role.Bullets)
               {
-                <li>@bullet</li>
+                <li>@Raw(Markdown.ToHtml(bullet, inlineMarkdown))</li>
               }
             </ul>
           </div>
@@ -130,7 +133,7 @@
 
   <section class="cv-print-section">
     <h2>Additional Activities:</h2>
-    <ul>@foreach (var activity in cv.Activities) { <li>@activity</li> }</ul>
+    <ul>@foreach (var activity in cv.Activities) { <li>@Raw(Markdown.ToHtml(activity, inlineMarkdown))</li> }</ul>
   </section>
 
   <section class="cv-print-section">
@@ -217,7 +220,7 @@
             <h3 class="h6 fw-semibold mb-1">@role.Name @if (!string.IsNullOrWhiteSpace(role.Period)) { <small class="text-muted fw-normal">@role.Period</small> }</h3>
           }
           <ul>
-            @foreach (var b in role.Bullets) { <li>@b</li> }
+            @foreach (var b in role.Bullets) { <li>@Raw(Markdown.ToHtml(b, inlineMarkdown))</li> }
           </ul>
         }
       </div>
@@ -238,7 +241,7 @@
     <div class="card h-100 cv-section">
       <div class="card-body">
         <h2 class="h6 text-uppercase text-primary fw-bold">Additional Activities</h2>
-        <ul>@foreach (var a in cv.Activities) { <li>@a</li> }</ul>
+        <ul>@foreach (var a in cv.Activities) { <li>@Raw(Markdown.ToHtml(a, inlineMarkdown))</li> }</ul>
         <h2 class="h6 text-uppercase text-primary fw-bold mt-3">Work Authorization</h2>
         <p class="mb-0">@cv.WorkAuthorization</p>
       </div>
