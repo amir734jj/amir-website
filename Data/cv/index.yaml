@@ -50,13 +50,13 @@ education:
 
 skills:
   - category: "Languages"
-    value: "C#, C++, Java, JavaScript, TypeScript, Scala, Prolog, MIPS, Python, Ruby, and SML"
+    value: "C#, C, C++, Java, JavaScript, TypeScript, Scala, SQL, Prolog, MIPS, Python, Ruby, F#, and SML"
   - category: "Front-end"
     value: "HTML, CSS, Angular, React, Svelte, Blazor"
   - category: "Back-end"
     value: ".NET, Node.js, Express.js, Django, Flask, and Spring Boot"
   - category: "Database"
-    value: "SQL, MongoDB, Cosmos DB, and Azure Blob"
+    value: "SQL, MongoDB, Cosmos DB, Azure Blob, and Azure Table Storage"
 
 experience:
   - company: "Microsoft"
@@ -67,24 +67,24 @@ experience:
       - name: "Azure Core/OneFleet Service Fabric"
         period: "April 2024 - Present"
         bullets:
+          - "Working with the Azure Storage team to deliver self-reconfiguring services that combine the scalability, automatic failover, and zero-downtime rolling upgrades of Service Fabric with the fundamentals of Azure Storage, scaling Azure Storage to 10K+ node clusters (March 2026 - Present)."
           - "Moved to Service Fabric system services and focused on the FailoverManager system service that maintains the quorums and orchestrates replicas and services (August 2025 - Present)."
           - "Worked on the Service Fabric hosting and observability team, fixing many backlog and long-standing bugs and features (through August 2025)."
-          - "On-call for Triage and Hosting plus Failover-related incidents for both mitigation and RCA."
-          - "Contributing to the Azure Storage project (Armada), with the goal of scaling Service Fabric to clusters containing many 1000s of nodes by making them work autonomously (Coast) during network outage."
+          - "Serve as an on-call engineer for Triage and Hosting plus Failover-related incidents, handling both mitigation and RCA."
       - name: "Azure Edge"
         period: "January 2023 - March 2024"
         bullets:
-          - "Worked on Azure Stack Edge to help with in-house infrastructure and data center management using the BMC Redfish API, and allocated bare-metal servers using the Azure portal."
+          - "Worked on Azure Stack Edge to help with in-house infrastructure and data center management using the BMC Redfish API and allocate bare-metal servers using the Azure portal."
       - name: "Azure EdgeZone platform"
         period: "April 2021 - December 2022"
         bullets:
           - "Worked on Azure Site Recovery service and Azure Backup to enable support for EdgeZone data centers and the use of remote and local cache accounts."
-          - "Contributed to the Azure BCDR background service running on all Azure VMs, using C# for the Windows service and Python for Linux, which efficiently copies the file system of EdgeZone VMs to Azure Page Blob storage."
-          - "Helped the BCDR team automate Swagger specification generation, SDK generation, and PowerShell modules that use the generated .NET SDKs."
-          - "Monitored EdgeZone data centers and the availability of Azure services to EdgeZone VMs by writing functional tests and connecting them to create a Power BI dashboard."
+          - "Contributed to the Azure BCDR background service running on all Azure VMs, using C# for the Windows service and Python for Linux, which efficiently copies the file system of EdgeZone VMs to Azure PageBlob storage."
+          - "Helped the BCDR team automate Swagger spec generation, SDK generation, and PowerShell modules that use the generated .NET SDKs."
+          - "Monitored various EdgeZone data centers and the availability of Azure services to EdgeZone VMs by writing functional tests and connecting them to create a Power BI dashboard."
           - "Contributed concurrency controls for continuous functional tests to avoid overwhelming an Azure service, node cluster, or EdgeZone."
-          - "Wrote technical documents and recorded demos showing that EdgeZone VMs have BCDR capabilities similar to regular Azure-based VMs."
-          - "Wrote specification documents for EdgeZone-related BCDR feature development and coordinated with PMs and stakeholders."
+          - "Wrote technical documents and recorded demos to showcase that EdgeZone VMs have BCDR capabilities similar to regular Azure-based VMs."
+          - "Wrote spec documents for EdgeZone-related BCDR feature development and coordinated with PMs and stakeholders."
 
   - company: "UW-Milwaukee Department of Computer Science"
     location: "Milwaukee, WI"
@@ -104,17 +104,17 @@ experience:
       - bullets:
           - "Utilized MongoDB, .NET Core, and React/Redux to build a bond benchmarking application."
           - "Utilized and extended the C# LINQ Expression tree to create a business rule engine."
-          - "Used the StructureMap library (IoC) to implement a proxy pattern for the data-access layer (DAL)."
-          - "Utilized a dynamic proxy and the AOP paradigm to implement dynamic method parameter validation."
-          - "Utilized asynchronous Python (PyMongo and Motor) to create a Mongo database cleanup script."
+          - "Used the StructureMap library (IoC) to implement a proxy pattern for the data access layer (DAL)."
+          - "Utilized a dynamic proxy and AOP paradigm to implement dynamic method parameter validation."
+          - "Utilized asynchronous Python (PyMongo and Motor) to create a MongoDB cleanup script."
           - "Utilized Windows service, Akka.NET, and SignalR to create a distributed application."
           - "Used Kafka, Azure Event Hub, and Vue.js to create a real-time log monitoring page."
           - "Utilized Scala Spark to create a compute engine for bond investment benchmark calculations."
-          - "Created a company-wide .NET Core boilerplate for future applications."
+          - "Created a company-wide .NET Core boilerplate to be used for future applications."
           - "Created a CSV library to import and export complex objects."
-          - "Created a C# library to emit simple C# classes and include them in the application at runtime."
+          - "Created a C# library to emit simple C# classes and include them in applications at runtime."
           - "Created a JWT token management FSM to manage and refresh JWT tokens."
-          - "Conducted multiple company-wide C#/.NET Core/Angular workshops."
+          - "Conducted multiple company-wide C# .NET Core / Angular workshops."
 
   - company: "UW-Milwaukee Department of Computer Science"
     location: "Milwaukee, WI"
@@ -133,10 +133,10 @@ experience:
       - bullets:
           - "Worked as part of the digital team, using jQuery, Backbone.js (legacy), AngularJS, and Foundation to upgrade the existing e-commerce website, BradyID.com, and componentize JavaScript code."
           - "Created a single-page JavaScript app for product search and narrowed down categories and subcategories by interacting with the Elasticsearch API."
-          - "Contributed to making the website mobile responsive using CSS, Sass, and flexbox."
-          - "Converted legacy Backbone.js code to AngularJS."
+          - "Contributed to making the website mobile responsive using CSS, SASS, and flexbox."
+          - "Converted legacy Backbone.js code to Angular.js."
           - "Introduced Node, Bower, and Gulp build tasks to manage front-end dependencies."
-          - "Worked with C#, Sitecore, and .NET Standard for the back end."
+          - "Worked with C#, Sitecore, and .NET Standard for back-end development."
           - "Wrote Selenium tests in C# using ChromeDriver and PhantomJS (headless browser)."
 
   - company: "UW-Milwaukee Department of Computer Science"
@@ -147,7 +147,7 @@ experience:
       - name: "CS-315: Assembly Language Programming - MIPS"
         bullets:
           - "Conducted discussion and lab sessions."
-          - "Wrote and graded questions for programming sections of the exams."
+          - "Wrote and graded questions for programming sections of exams."
           - "Wrote and graded weekly programming homework."
           - "Wrote lecture notes for students and other teaching assistants responsible for the class."
 
@@ -160,7 +160,7 @@ experience:
         bullets:
           - "Worked mainly with Underscore.js, Backbone.js, and the Backbone-forms module for the front end of the Outside Business Activity Wizard web application, and with Node.js and Express.js for proof-of-concept work."
           - "Added Grunt and Bower to build project dependencies, minify JavaScript files, and perform package management and versioning."
-          - "Converted all outside business activity disclosure forms to a relational database format using IBM DB2 and SQLite, and designed wizard steps and paths that allow applications to fetch data and create forms."
+          - "Converted all outside business activity disclosure forms to relational database formats using IBM DB2 and SQLite, and designed wizard steps and paths that allow applications to fetch data and create forms."
           - "Worked briefly with Java EE and WebSphere for the back end, including the web UI and web services."
 
   - company: "UW-Milwaukee Department of Materials Science and Engineering"
@@ -169,7 +169,7 @@ experience:
     period: "May 2013 - May 2015"
     roles:
       - bullets:
-          - "Worked with Dr. Pradeep Rohatgi (Distinguished Professor) to use MAGMA and SolidWorks to simulate the solidification of different materials and teach graduate students how to use the software, applying computational geometry and differential equations."
+          - "Worked with Dr. Pradeep Rohatgi (Distinguished Professor) to implement MAGMA and SolidWorks software to simulate the solidification of different materials and taught graduate students how to use the software, applying computational geometry and differential equations."
 
   - company: "Swick Technologies"
     location: "Wauwatosa, WI"
@@ -177,12 +177,12 @@ experience:
     period: "July 2011 - August 2011"
     roles:
       - bullets:
-          - "Worked with Active Directory and Microsoft Deployment Services to deploy Windows 7 on high school computers via PXE boot."
+          - "Worked with Active Directory and Microsoft Deployment Services to deploy Windows 7 on high school computers."
 
 honors:
-  - "FEF / AFS Scholarship, 2014, 2015, and 2017: 3 x $1,000"
-  - "Certificate of Merit, 2013, for outstanding academic achievement in Mathematical Science 234: Linear Algebra and Differential Equations"
-  - "Dean's List in 2011, 2012, 2013, and 2014"
+  - "FEF / AFS Scholarship, 2014, 2015, and 2017: 3 X $1000"
+  - "Certificate of Merit, 2013: For Outstanding Academic Achievement in Mathematical Science 234: Linear Algebra and Differential Equations"
+  - "Dean's list in the years 2011, 2012, 2013, and 2014"
   - "Graduated from the College of Engineering and Applied Science with Honors in 2015"
   - "First place in the first round of the Northwestern Mutual Fusion Hackathon 2018, out of more than 120 teams"
 
