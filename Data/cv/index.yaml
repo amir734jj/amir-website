@@ -7,11 +7,11 @@ pdf:
   output: amir-hesamian-cv.pdf
   font_family: "DejaVu Serif"
   font_files:
-    - fonts/DejaVuSerif.ttf
-    - fonts/DejaVuSerif-Bold.ttf
-    - fonts/DejaVuSerif-Italic.ttf
-    - fonts/DejaVuSerif-BoldItalic.ttf
-    - fonts/DejaVuSans.ttf
+    - ../fonts/DejaVu/DejaVuSerif.ttf
+    - ../fonts/DejaVu/DejaVuSerif-Bold.ttf
+    - ../fonts/DejaVu/DejaVuSerif-Italic.ttf
+    - ../fonts/DejaVu/DejaVuSerif-BoldItalic.ttf
+    - ../fonts/DejaVu/DejaVuSans.ttf
 
 name: "Seyedamirhossein Hesamian (Amir)"
 tagline: "Software Engineer · Compilers · Distributed Systems"

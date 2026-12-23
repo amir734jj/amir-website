@@ -4,6 +4,7 @@ template: Post.cshtml
 title: "Building an Alternative to Twilio with an Android Phone"
 published_on: "2026-07-30"
 excerpt: "How a $6 Tello plan, an old Android phone, and a self-hosted proxy became a practical two-way SMS API."
+og_image: "image.png"
 tags:
   - sms
   - self-hosting

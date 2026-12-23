@@ -29,7 +29,7 @@ public static class StaticServer
         await app.RunAsync($"http://0.0.0.0:{port}");
     }
 
-    public static void ConfigureStaticServing(WebApplication app, string fullPath)
+    public static void ConfigureStaticServing(WebApplication app, string fullPath, bool cacheFiles = true)
     {
         var fileProvider = new PhysicalFileProvider(fullPath);
 
@@ -54,35 +54,25 @@ public static class StaticServer
                 }
             }
 
-            await next();
-        });
-
-        app.Use(async (context, next) =>
-        {
-                var path = context.Request.Path.Value ?? "/";
-                if (path.EndsWith('/'))
-                {
-                    var indexFile = fileProvider.GetFileInfo(path.TrimStart('/') + "index.html");
-                    if (indexFile.Exists && indexFile.PhysicalPath is not null)
-                    {
-                        context.Response.ContentType = "text/html; charset=utf-8";
-                        context.Response.Headers.CacheControl = "no-store";
-                        await context.Response.SendFileAsync(indexFile.PhysicalPath);
-                        return;
-                    }
-                }
-
-            await next();
-            if (context.Response.ContentType?.StartsWith("text/html", StringComparison.OrdinalIgnoreCase) == true)
+            if (path.EndsWith('/'))
             {
-                context.Response.Headers.CacheControl = "no-store";
+                var indexPath = path + "index.html";
+                if (fileProvider.GetFileInfo(indexPath.TrimStart('/')).Exists)
+                {
+                    context.Request.Path = indexPath;
+                }
             }
+
+            await next();
         });
 
+        app.UseRouting();
         app.UseStaticFiles(new StaticFileOptions
         {
             FileProvider = fileProvider,
-            ServeUnknownFileTypes = true
+            ServeUnknownFileTypes = true,
+            OnPrepareResponse = context =>
+                context.Context.Response.Headers.CacheControl = cacheFiles ? "public, max-age=86400" : "no-store"
         });
 
         app.MapFallback(async context =>

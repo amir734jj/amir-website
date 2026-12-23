@@ -63,6 +63,12 @@
         "title": {
           "type": "string"
         },
+        "og_image": {
+          "type": [
+            "null",
+            "string"
+          ]
+        },
         "vars": {
           "type": "object",
           "additionalProperties": {

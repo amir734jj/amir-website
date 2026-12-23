@@ -60,7 +60,7 @@ public static class DevServer
 
         app.MapHub<LiveReloadHub>("/__livereload");
 
-        StaticServer.ConfigureStaticServing(app, fullDistPath);
+        StaticServer.ConfigureStaticServing(app, fullDistPath, cacheFiles: false);
 
         await app.RunAsync($"http://localhost:{port}");
         return;

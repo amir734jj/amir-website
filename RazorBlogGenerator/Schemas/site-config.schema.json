@@ -12,6 +12,9 @@
     "footer_text": {
       "type": "string"
     },
+    "default_og_image": {
+      "type": "string"
+    },
     "navbar": {
       "type": "array",
       "items": {

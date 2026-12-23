@@ -1,8 +1,12 @@
 using System.Collections.Concurrent;
+using System.Globalization;
 using System.Text.RegularExpressions;
+using System.Text;
+using System.Xml.Linq;
 using AngleSharp.Html;
 using AngleSharp.Html.Parser;
 using Markdig;
+using ImageMagick;
 using PeachPDF;
 using RazorBlogGenerator.MarkdownExtensions;
 using RazorBlogGenerator.Models;
@@ -168,8 +172,110 @@ public static partial class SiteGenerator
         await Task.WhenAll(pdfTasks);
 
         CopyColocatedAssets(dataDir, distDir);
+        SocialImageGenerator.Generate(dataDir, distDir, siteConfig, pages);
+        await WriteDiscoveryFilesAsync(distDir, pages, siteConfig);
 
         Log.Information("Generated {Count} pages to {DistDir}", pages.Count, distDir);
+    }
+
+    private static async Task WriteDiscoveryFilesAsync(
+        string distDir,
+        IReadOnlyList<ContentPage> pages,
+        SiteConfig siteConfig)
+    {
+        XNamespace sitemapNamespace = "http://www.sitemaps.org/schemas/sitemap/0.9";
+        var visiblePages = pages
+            .Where(page => page switch
+            {
+                PostModel post => !post.Hidden,
+                IndexModel index => !index.Hidden,
+                _ => true
+            })
+            .OrderBy(page => page.Route, StringComparer.Ordinal)
+            .ToList();
+
+        var sitemap = new XDocument(
+            new XDeclaration("1.0", "utf-8", null),
+            new XElement(
+                sitemapNamespace + "urlset",
+                visiblePages.Select(page =>
+                {
+                    var url = new Uri(new Uri(siteConfig.SiteUrl, UriKind.Absolute), page.Route).AbsoluteUri;
+                    var element = new XElement(
+                        sitemapNamespace + "url",
+                        new XElement(sitemapNamespace + "loc", url));
+
+                    if (page is PostModel post &&
+                        DateTime.TryParse(post.PublishedOn, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var published))
+                    {
+                        element.Add(new XElement(
+                            sitemapNamespace + "lastmod",
+                            published.ToUniversalTime().ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)));
+                    }
+
+                    return element;
+                })));
+
+        await File.WriteAllTextAsync(
+            Path.Combine(distDir, "sitemap.xml"),
+            sitemap.ToString(SaveOptions.DisableFormatting),
+            new UTF8Encoding(false));
+
+        var posts = pages
+            .OfType<PostModel>()
+            .Where(post => !post.Hidden)
+            .OrderByDescending(post => post.PublishedOn, StringComparer.Ordinal)
+            .ToList();
+
+        var rss = new XDocument(
+            new XDeclaration("1.0", "utf-8", null),
+            new XElement(
+                "rss",
+                new XAttribute("version", "2.0"),
+                new XAttribute(XNamespace.Xmlns + "atom", "http://www.w3.org/2005/Atom"),
+                new XElement(
+                    "channel",
+                    new XElement("title", siteConfig.SiteName),
+                    new XElement("link", siteConfig.SiteUrl),
+                    new XElement("description", "Posts from " + siteConfig.SiteName),
+                    new XElement("language", "en-us"),
+                    new XElement(
+                        XNamespace.Get("http://www.w3.org/2005/Atom") + "link",
+                        new XAttribute("href", siteConfig.SiteUrl.TrimEnd('/') + "/feed.xml"),
+                        new XAttribute("rel", "self"),
+                        new XAttribute("type", "application/rss+xml")),
+                    posts.Select(post =>
+                    {
+                        var postUrl = new Uri(new Uri(siteConfig.SiteUrl, UriKind.Absolute), post.Route).AbsoluteUri;
+                        var item = new XElement(
+                            "item",
+                            new XElement("title", post.Title),
+                            new XElement("link", postUrl),
+                            new XElement("guid", new XAttribute("isPermaLink", "true"), postUrl),
+                            new XElement("description", post.Excerpt));
+
+                        if (DateTime.TryParse(post.PublishedOn, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var published))
+                        {
+                            item.Add(new XElement("pubDate", published.ToUniversalTime().ToString("R", CultureInfo.InvariantCulture)));
+                        }
+
+                        foreach (var tag in post.Tags)
+                        {
+                            item.Add(new XElement("category", tag));
+                        }
+
+                        return item;
+                    }))));
+
+        var rssXml = rss.ToString(SaveOptions.DisableFormatting);
+        await File.WriteAllTextAsync(
+            Path.Combine(distDir, "feed.xml"),
+            rssXml,
+            new UTF8Encoding(false));
+        await File.WriteAllTextAsync(
+            Path.Combine(distDir, "rss.xml"),
+            rssXml,
+            new UTF8Encoding(false));
     }
 
     private static string ResolvePageAssetPath(string dataDir, ContentPage page, string relativePath)
@@ -184,10 +290,13 @@ public static partial class SiteGenerator
             page.Route.Trim('/').Replace('/', Path.DirectorySeparatorChar)));
         var fullPath = Path.GetFullPath(Path.Combine(pageDir, relativePath));
         var pageDirPrefix = pageDir.TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
+        var fontsDirPrefix = Path.GetFullPath(Path.Combine(dataDir, "fonts"))
+            .TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
+        var comparison = OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
 
-        if (!fullPath.StartsWith(pageDirPrefix, StringComparison.OrdinalIgnoreCase))
+        if (!fullPath.StartsWith(pageDirPrefix, comparison) && !fullPath.StartsWith(fontsDirPrefix, comparison))
         {
-            throw new InvalidOperationException($"PDF asset path must stay within the page directory: {relativePath}");
+            throw new InvalidOperationException($"PDF asset path must stay within the page or shared fonts directory: {relativePath}");
         }
 
         return fullPath;
@@ -290,7 +399,52 @@ public static partial class SiteGenerator
             var relative = Path.GetRelativePath(dataDir, file).Replace('\\', '/').ToLowerInvariant();
             var dest = Path.Combine(distDir, relative);
             Directory.CreateDirectory(Path.GetDirectoryName(dest)!);
-            File.Copy(file, dest, overwrite: true);
+            var formatInfo = MagickFormatInfo.Create(file);
+            // A codec module can also handle formats that are not interchangeable.
+            if (formatInfo is not null
+                && formatInfo.ModuleFormat is MagickFormat.Jpeg or MagickFormat.Png
+                && !string.IsNullOrEmpty(formatInfo.MimeType)
+                && formatInfo.MimeType == MagickFormatInfo.Create(formatInfo.ModuleFormat)?.MimeType)
+            {
+                OptimizeImage(file, dest, formatInfo.ModuleFormat);
+            }
+            else
+            {
+                File.Copy(file, dest, overwrite: true);
+            }
+        }
+    }
+
+    private static void OptimizeImage(string source, string destination, MagickFormat format)
+    {
+        using var images = new MagickImageCollection(source);
+        // The PNG decoder reads only the default frame; acTL identifies animated PNGs.
+        if (images.Count != 1 || (format == MagickFormat.Png && images[0].GetAttribute("png:acTL") is not null))
+        {
+            Log.Information("Copying animated image without optimization: {Path}", source);
+            File.Copy(source, destination, overwrite: true);
+            return;
+        }
+
+        var image = images[0];
+        if (format == MagickFormat.Png)
+        {
+            image.Settings.SetDefine(MagickFormat.Png, "compression-level", "9");
+        }
+        else
+        {
+            image.Quality = 85;
+        }
+
+        using var optimized = new MemoryStream();
+        image.Write(optimized, format);
+        if (optimized.Length < new FileInfo(source).Length)
+        {
+            File.WriteAllBytes(destination, optimized.ToArray());
+        }
+        else
+        {
+            File.Copy(source, destination, overwrite: true);
         }
     }
 

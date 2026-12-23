@@ -1,13 +1,26 @@
 @inherits RazorLight.TemplatePage<RenderContext>
 @using RazorBlogGenerator.Models
+@using System.Text.Json
 @model RenderContext
 @{
     var post = (PostModel)Model.Page;
+    var article = new
+    {
+        context = "https://schema.org",
+        type = "BlogPosting",
+        headline = post.Title,
+        description = post.Excerpt,
+        datePublished = post.PublishedOn,
+        author = new { type = "Person", name = "Amir Hesamian" },
+        publisher = new { type = "Person", name = "Amir Hesamian" },
+        mainEntityOfPage = new Uri(new Uri(Model.Site.SiteUrl, UriKind.Absolute), post.Route).AbsoluteUri
+    };
 }
 
+<script type="application/ld+json">@Raw(JsonSerializer.Serialize(article, new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase }))</script>
 <article>
   <p class="text-muted small">@post.PublishedOn</p>
-  <h2 class="display-6 fw-bold">@post.Title</h2>
+  <h1 class="display-6 fw-bold">@post.Title</h1>
   <p class="lead text-secondary">@post.Excerpt</p>
   @if (post.GithubUrl.Count > 0 || post.WebsiteUrl.Count > 0)
   {

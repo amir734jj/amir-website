@@ -4,6 +4,7 @@ template: Post.cshtml
 title: "Custom Kiosk Application"
 published_on: "2026-07-13"
 excerpt: "I built a custom kiosk application ... it was fun."
+og_image: "image.png"
 tags:
   - kiosk
 github_url:

@@ -2,6 +2,7 @@
 site_name: "Journal"
 site_url: "https://amir.hesamian.com"
 footer_text: "Amir Hesamian"
+default_og_image: "/og-image.png"
 
 navbar:
   - label: "Home"
