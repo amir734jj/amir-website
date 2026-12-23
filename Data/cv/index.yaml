@@ -94,6 +94,7 @@ experience:
       - bullets:
           - "Instructor for the Introduction to Compilers course (CS-655)."
           - "Dockerized the reference COOL compiler written in Scala, which outputs SPIM assembly."
+          - "Wrote a language server for Visual Studio Code to provide COOL syntax highlighting, syntax error diagnostics, and IntelliSense."
           - "Modified the SPIM simulator to work with the COOL exception feature."
 
   - company: "Northwestern Mutual"
