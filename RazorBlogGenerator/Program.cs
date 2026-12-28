@@ -1,4 +1,5 @@
-﻿using CommandLine;
+﻿using System.Runtime.CompilerServices;
+using CommandLine;
 using RazorBlogGenerator;
 using RazorBlogGenerator.Commands;
 using Serilog;
@@ -11,6 +12,13 @@ await Parser.Default.ParseArguments<BuildOptions, SchemaOptions, ValidateOptions
     .MapResult(
         async (BuildOptions opts) =>
         {
+            if (!RuntimeFeature.IsDynamicCodeSupported)
+            {
+                Log.Error("The build command requires dynamic code. Use the regular .NET build.");
+                Environment.ExitCode = 1;
+                return;
+            }
+
             var root = FindProjectRoot();
             await SiteGenerator.GenerateAsync(
                 dataDir: FindDataDir(root),
@@ -19,12 +27,26 @@ await Parser.Default.ParseArguments<BuildOptions, SchemaOptions, ValidateOptions
         },
         async (SchemaOptions opts) =>
         {
+            if (!RuntimeFeature.IsDynamicCodeSupported)
+            {
+                Log.Error("The schema command requires dynamic code. Use the regular .NET build.");
+                Environment.ExitCode = 1;
+                return;
+            }
+
             var root = FindProjectRoot();
             await SchemaGenerator.GenerateAsync(
                 opts.Output ?? Path.Combine(root, "Schemas"));
         },
         async (ValidateOptions opts) =>
         {
+            if (!RuntimeFeature.IsDynamicCodeSupported)
+            {
+                Log.Error("The validate command requires dynamic code. Use the regular .NET build.");
+                Environment.ExitCode = 1;
+                return;
+            }
+
             var root = FindProjectRoot();
             var exitCode = await YamlValidator.ValidateAsync(
                 FindDataDir(root),
@@ -33,6 +55,13 @@ await Parser.Default.ParseArguments<BuildOptions, SchemaOptions, ValidateOptions
         },
         async (WatchOptions opts) =>
         {
+            if (!RuntimeFeature.IsDynamicCodeSupported)
+            {
+                Log.Error("The watch command requires dynamic code. Use the regular .NET build.");
+                Environment.ExitCode = 1;
+                return;
+            }
+
             var root = FindProjectRoot();
             var distDir = opts.Output ?? Path.Combine(root, "dist");
             await DevServer.RunAsync(
