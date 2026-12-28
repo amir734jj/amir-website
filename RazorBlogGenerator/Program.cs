@@ -43,8 +43,7 @@ await Parser.Default.ParseArguments<BuildOptions, SchemaOptions, ValidateOptions
         },
         async (ServeOptions opts) =>
         {
-            var root = FindProjectRoot();
-            var distDir = opts.Output ?? Path.Combine(root, "dist");
+            var distDir = opts.Output ?? Path.Combine(FindProjectRoot(), "dist");
             var port = int.TryParse(Environment.GetEnvironmentVariable("PORT"), out var envPort)
                 ? envPort
                 : opts.Port;

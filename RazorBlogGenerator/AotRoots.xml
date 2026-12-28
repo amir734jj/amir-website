@@ -1,0 +1,9 @@
+<linker>
+  <assembly fullname="RazorBlogGenerator">
+    <type fullname="RazorBlogGenerator.Commands.BuildOptions" preserve="all" />
+    <type fullname="RazorBlogGenerator.Commands.SchemaOptions" preserve="all" />
+    <type fullname="RazorBlogGenerator.Commands.ServeOptions" preserve="all" />
+    <type fullname="RazorBlogGenerator.Commands.ValidateOptions" preserve="all" />
+    <type fullname="RazorBlogGenerator.Commands.WatchOptions" preserve="all" />
+  </assembly>
+</linker>
