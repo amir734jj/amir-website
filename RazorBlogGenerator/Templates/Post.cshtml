@@ -1,4 +1,5 @@
 @inherits RazorLight.TemplatePage<RenderContext>
+@using RazorBlogGenerator
 @using RazorBlogGenerator.Models
 @using System.Text.Json
 @model RenderContext
@@ -15,26 +16,48 @@
         publisher = new { type = "Person", name = "Amir Hesamian" },
         mainEntityOfPage = new Uri(new Uri(Model.Site.SiteUrl, UriKind.Absolute), post.Route).AbsoluteUri
     };
+    var isBlogPost = post.Route.StartsWith("/posts/", StringComparison.OrdinalIgnoreCase);
+    var blogPosts = Model.AllPages
+        .OfType<PostModel>()
+        .Where(p => !p.Hidden && p.Route.StartsWith("/posts/", StringComparison.OrdinalIgnoreCase))
+        .OrderByDescending(p => p.PublishedOn, StringComparer.Ordinal)
+        .ThenBy(p => p.Route, StringComparer.Ordinal)
+        .ToList();
+    var postIndex = blogPosts.FindIndex(p => p.Route == post.Route);
+    var newerPost = postIndex > 0 ? blogPosts[postIndex - 1] : null;
+    var olderPost = postIndex >= 0 && postIndex < blogPosts.Count - 1 ? blogPosts[postIndex + 1] : null;
+    var relatedPosts = isBlogPost
+        ? blogPosts
+            .Where(p => p.Route != post.Route && p.Tags.Intersect(post.Tags, StringComparer.OrdinalIgnoreCase).Any())
+            .OrderByDescending(p => p.Tags.Intersect(post.Tags, StringComparer.OrdinalIgnoreCase).Count())
+            .ThenByDescending(p => p.PublishedOn, StringComparer.Ordinal)
+            .Take(3)
+            .ToList()
+        : new List<PostModel>();
 }
 
 <script type="application/ld+json">@Raw(JsonSerializer.Serialize(article, new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase }))</script>
 <article>
-  <p class="text-muted small">@post.PublishedOn</p>
+  <p class="text-muted small">
+    <time datetime="@post.PublishedOn">@SiteHelpers.FormatDate(post.PublishedOn)</time>
+    <span aria-hidden="true">&middot;</span>
+    <span>@SiteHelpers.ReadTimeMinutes(post.RenderedHtml) min read</span>
+  </p>
   <h1 class="display-6 fw-bold">@post.Title</h1>
   <p class="lead text-secondary">@post.Excerpt</p>
   @if (post.GithubUrl.Count > 0 || post.WebsiteUrl.Count > 0)
   {
-    <div class="d-flex gap-2 mb-3">
+    <div class="d-flex flex-wrap gap-2 mb-3">
       @foreach (var githubUrl in post.GithubUrl)
       {
-        <a href="@githubUrl" target="_blank" rel="noopener" class="btn btn-outline-dark btn-sm">
-          <i class="bi bi-github"></i> GitHub
+        <a href="@githubUrl" target="_blank" rel="noopener" class="btn btn-outline-secondary btn-sm">
+          <i class="bi bi-github" aria-hidden="true"></i> GitHub
         </a>
       }
       @foreach (var websiteUrl in post.WebsiteUrl)
       {
         <a href="@websiteUrl" target="_blank" rel="noopener" class="btn btn-outline-primary btn-sm">
-          <i class="bi bi-globe"></i> Website
+          <i class="bi bi-globe" aria-hidden="true"></i> Website
         </a>
       }
     </div>
@@ -44,10 +67,69 @@
     <div class="mb-3">
       @foreach (var tag in post.Tags)
       {
-        <span class="badge bg-secondary me-1">@tag</span>
+        if (isBlogPost)
+        {
+          <a class="badge bg-secondary text-decoration-none me-1" href="@SiteHelpers.TagHref("/posts/", tag)">@tag</a>
+        }
+        else
+        {
+          <span class="badge bg-secondary me-1">@tag</span>
+        }
       }
     </div>
   }
   <hr />
-  <div>@Raw(post.RenderedHtml)</div>
+  <details class="card mb-4" id="post-toc" hidden>
+    <summary class="card-header">On this page</summary>
+    <div class="card-body py-2">
+      <ul class="list-unstyled small mb-0" id="toc-list"></ul>
+    </div>
+  </details>
+  <div class="post-content">@Raw(post.RenderedHtml)</div>
 </article>
+
+@if (isBlogPost && (newerPost is not null || olderPost is not null))
+{
+  <div class="row g-3 mt-4">
+    @if (olderPost is not null)
+    {
+      <div class="col-md-6">
+        <a class="card h-100 text-decoration-none link-body-emphasis" href="@olderPost.Route">
+          <div class="card-body">
+            <p class="text-muted small mb-1"><i class="bi bi-arrow-left" aria-hidden="true"></i> Older post</p>
+            <p class="mb-0 fw-semibold">@olderPost.Title</p>
+          </div>
+        </a>
+      </div>
+    }
+    @if (newerPost is not null)
+    {
+      <div class="col-md-6@(olderPost is null ? " ms-md-auto" : "")">
+        <a class="card h-100 text-decoration-none link-body-emphasis text-md-end" href="@newerPost.Route">
+          <div class="card-body">
+            <p class="text-muted small mb-1">Newer post <i class="bi bi-arrow-right" aria-hidden="true"></i></p>
+            <p class="mb-0 fw-semibold">@newerPost.Title</p>
+          </div>
+        </a>
+      </div>
+    }
+  </div>
+}
+
+@if (relatedPosts.Count > 0)
+{
+  <h2 class="h5 mt-5 mb-3">Related posts</h2>
+  <div class="row row-cols-1 row-cols-md-3 g-3">
+    @foreach (var related in relatedPosts)
+    {
+      <div class="col">
+        <a class="card h-100 text-decoration-none link-body-emphasis" href="@related.Route">
+          <div class="card-body">
+            <p class="text-muted small mb-1"><time datetime="@related.PublishedOn">@SiteHelpers.FormatDate(related.PublishedOn)</time> &middot; @SiteHelpers.ReadTimeMinutes(related.RenderedHtml) min read</p>
+            <p class="mb-0 fw-semibold">@related.Title</p>
+          </div>
+        </a>
+      </div>
+    }
+  </div>
+}

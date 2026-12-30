@@ -20,6 +20,12 @@
       "items": {
         "$ref": "#/definitions/NavLink"
       }
+    },
+    "social": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/NavLink"
+      }
     }
   },
   "definitions": {

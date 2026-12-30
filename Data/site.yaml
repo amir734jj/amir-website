@@ -11,3 +11,11 @@ navbar:
     href: "/projects/"
   - label: "CV"
     href: "/cv/"
+
+social:
+  - label: "GitHub"
+    href: "https://github.com/amir734jj"
+  - label: "LinkedIn"
+    href: "https://linkedin.com/in/hesamian"
+  - label: "Email"
+    href: "mailto:Hesamian@uwm.edu"

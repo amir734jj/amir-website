@@ -1,16 +1,24 @@
 @inherits RazorLight.TemplatePage<RenderContext>
+@using RazorBlogGenerator
 @using RazorBlogGenerator.Models
 @model RenderContext
 @{
     var children = Model.GetAllDescendants();
     var typedModel = Model.Page as IndexModel;
+    var description = typedModel?.Description;
+    var basePath = Model.Page.Route;
+    var allTags = children
+        .SelectMany(c => c.Tags)
+        .Distinct(StringComparer.OrdinalIgnoreCase)
+        .OrderBy(t => t, StringComparer.OrdinalIgnoreCase)
+        .ToList();
 }
 
 <h1 class="h2 mb-4">@Model.Page.Title</h1>
 
-@if (!string.IsNullOrEmpty(typedModel?.Description))
+@if (!string.IsNullOrEmpty(description))
 {
-  <p class="lead text-secondary mb-5">@Raw(typedModel.Description.Replace(Environment.NewLine, "<br />"))</p>
+  <p class="lead text-secondary mb-5">@Raw(description.Replace(Environment.NewLine, "<br />"))</p>
 }
 
 @if (children.Count == 0)
@@ -19,11 +27,26 @@
 }
 else
 {
+  @if (allTags.Count > 0)
+  {
+    <div class="d-flex flex-wrap gap-2 mb-3" role="group" aria-label="Filter posts by tag">
+      <button type="button" class="btn btn-sm btn-outline-secondary active" data-tag-filter="all" aria-pressed="true">All</button>
+      @foreach (var tag in allTags)
+      {
+        <button type="button" class="btn btn-sm btn-outline-secondary" data-tag-filter="@tag" aria-pressed="false">@tag</button>
+      }
+    </div>
+  }
+
   @foreach (var child in children)
   {
-    <div class="card mb-3">
+    <div class="card mb-3" data-post-tags="@string.Join("|", child.Tags)">
       <div class="card-body">
-        <p class="text-muted small mb-1">@child.PublishedOn</p>
+        <p class="text-muted small mb-1">
+          <time datetime="@child.PublishedOn">@SiteHelpers.FormatDate(child.PublishedOn)</time>
+          <span aria-hidden="true">&middot;</span>
+          <span>@SiteHelpers.ReadTimeMinutes(child.RenderedHtml) min read</span>
+        </p>
         <h2 class="h5"><a href="@child.Route" class="text-decoration-none">@child.Title</a></h2>
         <p class="card-text text-secondary">@child.Excerpt</p>
         @if (child.Tags.Count > 0)
@@ -31,11 +54,12 @@ else
           <div class="mt-2">
             @foreach (var tag in child.Tags)
             {
-              <span class="badge bg-secondary me-1">@tag</span>
+              <a class="badge bg-secondary text-decoration-none me-1" href="@SiteHelpers.TagHref(basePath, tag)">@tag</a>
             }
           </div>
         }
       </div>
     </div>
   }
+  <p id="post-filter-empty" class="text-muted" hidden>No posts with that tag yet.</p>
 }

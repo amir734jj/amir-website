@@ -1,5 +1,3 @@
-# Visualizing Service Fabric Cluster Ring Formation with Avalonia
-
 When building resilient, distributed systems, one of the fundamental challenges is node health monitoring and failure detection without relying on a central coordinator. Service Fabric solves this through a low-level, peer-to-peer **Lease Subsystem**.
 
 To better understand how node heartbeat exchanges, lease relationships, and federation rings behave under various network conditions, I built **`dotnet-lease-simulation`**, an interactive visual simulator written in C# using **Avalonia UI**.
@@ -22,7 +20,7 @@ In distributed computing, heartbeat mechanisms often suffer from split-brain sce
     - If a lease fails to renew before the duration expires, the lease is terminated, and the failure is reported to the Federation layer.
 4. **Federation Ring**:
     - Nodes arrange themselves in a logical ring based on 128-bit Node IDs.
-    - Each node establishes lease relationships with its immediate ring neighbors (predicessors and successors).
+    - Each node establishes lease relationships with its immediate ring neighbors (predecessors and successors).
     - This ring topology allows the cluster to maintain consensus, detect departed or dead nodes, and re-balance partitions safely.
 
 ## Why?

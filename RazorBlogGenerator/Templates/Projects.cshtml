@@ -25,7 +25,7 @@ else
         <div class="card h-100">
           @if (!string.IsNullOrWhiteSpace(project.Image))
           {
-            <img src="@project.Image" class="card-img-top" alt="@project.Name" style="object-fit: cover; height: 200px;" />
+            <img src="@project.Image" class="card-img-top" alt="@project.Name" loading="lazy" decoding="async" style="object-fit: cover; height: 200px;" />
           }
           <div class="card-body d-flex flex-column">
             <h5 class="card-title">@project.Name</h5>
@@ -33,7 +33,7 @@ else
             <div class="d-flex gap-2 mt-2">
               @if (!string.IsNullOrWhiteSpace(project.GithubUrl))
               {
-                <a href="@project.GithubUrl" target="_blank" rel="noopener" class="btn btn-outline-dark btn-sm">
+                <a href="@project.GithubUrl" target="_blank" rel="noopener" class="btn btn-outline-secondary btn-sm">
                   <i class="bi bi-github"></i> GitHub
                 </a>
               }
@@ -68,7 +68,7 @@ else
           <strong>@lib.Name</strong>
           <p class="text-secondary mb-0 small">@lib.Description</p>
         </div>
-        <a href="@lib.GithubUrl" target="_blank" rel="noopener" class="btn btn-outline-dark btn-sm ms-3 flex-shrink-0">
+        <a href="@lib.GithubUrl" target="_blank" rel="noopener" class="btn btn-outline-secondary btn-sm ms-3 flex-shrink-0">
           <i class="bi bi-github"></i> GitHub
         </a>
       </li>

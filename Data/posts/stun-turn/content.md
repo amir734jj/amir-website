@@ -1,5 +1,3 @@
-# Demystifying WebRTC, STUN, and TURN (and Why I Spun Up Coturn in Docker)
-
 If you've ever tried to build a real-time chat app with peer-to-peer file sharing, you quickly hit a wall. In a perfect world, two browsers would just look at each other, shake hands, and start slinging encrypted files back and forth. 
 
 In reality, routers, firewalls, and NAT (Network Address Translation) exist. They act like paranoid bouncers, dropping direct connections before they even reach your machine.

@@ -10,4 +10,5 @@ public class SiteConfig
     public string FooterText { get; set; } = string.Empty;
     public string DefaultOgImage { get; set; } = SocialImageGenerator.ImagePath;
     public List<NavLink> Navbar { get; set; } = [];
+    public List<NavLink> Social { get; set; } = [];
 }
