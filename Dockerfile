@@ -6,14 +6,13 @@ RUN dotnet restore RazorBlogGenerator/RazorBlogGenerator.csproj
 COPY . .
 RUN dotnet run --project RazorBlogGenerator/RazorBlogGenerator.csproj -c Release --no-launch-profile --no-restore -- validate
 RUN dotnet run --project RazorBlogGenerator/RazorBlogGenerator.csproj -c Release --no-launch-profile --no-build -- build -o /site
-RUN dotnet publish RazorBlogGenerator/RazorBlogGenerator.csproj -c Release -p:PublishAot=true -o /server
 
-FROM mcr.microsoft.com/dotnet/runtime-deps:11.0-alpine
+FROM alpine:latest
+RUN apk add --no-cache darkhttpd
 WORKDIR /app
-COPY --from=build /server/RazorBlogGenerator .
 COPY --from=build /site /app/dist
 ENV PORT=80
-ENV DOTNET_gcServer=0
+EXPOSE 80
 HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
-	CMD wget --no-verbose --tries=1 --spider "http://127.0.0.1:${PORT}/health" || exit 1
-ENTRYPOINT ["./RazorBlogGenerator", "serve", "-o", "/app/dist"]
+	CMD wget -q --spider "http://127.0.0.1:${PORT}/" || exit 1
+ENTRYPOINT ["sh", "-c", "exec darkhttpd /app/dist --port \"${PORT:-80}\" --no-listing"]
