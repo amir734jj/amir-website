@@ -85,7 +85,8 @@ public static class DevServer
 
     private static void OnChange(FileSystemEventArgs e, System.Timers.Timer debounce, string fullDistPath)
     {
-        if (e.FullPath.StartsWith(fullDistPath, StringComparison.Ordinal))
+        if (e.FullPath.StartsWith(fullDistPath, StringComparison.Ordinal) ||
+            Path.GetFileName(e.FullPath).Equals(GitHubStatsStore.FileName, StringComparison.OrdinalIgnoreCase))
         {
             return;
         }

@@ -3,6 +3,7 @@
 
 # Generated output
 dist/
+Data/projects/github-stats.json
 .idea
 
 ### Csharp ###

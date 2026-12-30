@@ -8,7 +8,7 @@ Log.Logger = new LoggerConfiguration()
     .WriteTo.Console()
     .CreateLogger();
 
-await Parser.Default.ParseArguments<BuildOptions, SchemaOptions, ValidateOptions, WatchOptions, ServeOptions>(args)
+await Parser.Default.ParseArguments<BuildOptions, SchemaOptions, ValidateOptions, WatchOptions, ServeOptions, StatsOptions>(args)
     .MapResult(
         async (BuildOptions opts) =>
         {
@@ -77,6 +77,15 @@ await Parser.Default.ParseArguments<BuildOptions, SchemaOptions, ValidateOptions
                 ? envPort
                 : opts.Port;
             await StaticServer.RunAsync(distDir, port);
+        },
+        async (StatsOptions opts) =>
+        {
+            var root = FindProjectRoot();
+            var dataDir = FindDataDir(root);
+            var exitCode = await GitHubStatsStore.RefreshAsync(
+                dataDir,
+                opts.Output ?? Path.Combine(dataDir, "projects", GitHubStatsStore.FileName));
+            Environment.ExitCode = exitCode > 0 ? 1 : 0;
         },
         errors =>
         {

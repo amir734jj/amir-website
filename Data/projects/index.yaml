@@ -8,6 +8,9 @@ projects:
   - name: "Stream Subscription"
     description: "A library for managing IceCast stream subscriptions, enabling reactive data flow patterns for real-time event processing."
     github_url: "https://github.com/amir734jj/stream-subscription"
+    github_urls:
+      - "https://github.com/amir734jj/stream-subscription-api"
+      - "https://github.com/amir734jj/stream-subscription-ui"
     website_url: "https://stream.hesamian.com"
     blog_url: "/posts/stream-subscription/"
     image: "./images/stream.png"
@@ -26,13 +29,16 @@ projects:
 
   - name: "Nomad"
     description: "A travel and exploration platform for discovering and sharing places and experiences for your 1-day trips."
-    github_url: "https://github.com/amir734jj/nomad"
+    github_url: "https://github.com/amir734jj/neighborhood-nomad"
     website_url: "https://nomad.hesamian.com"
     image: "./images/nomad.png"
 
   - name: "Symmetric Crypto Chat Room"
-    description: "A real-time chat application using symmetric key cryptography for encrypted communication."
+    description: "A real-time chat room built with Blazor and SignalR, using symmetric key cryptography for encrypted messages, files, and voice/video calls."
     github_url: "https://github.com/amir734jj/symmetric-crypto-chat-room"
+    languages:
+      - "C# (Blazor)"
+      - "JavaScript"
     website_url: "https://chat.hesamian.com"
     blog_url: "/posts/stun-turn/"
     image: "./images/chat.png"
@@ -61,27 +67,140 @@ libraries:
   - name: "SQL Query Builder (AOT)"
     description: "An AOT-compatible SQL query builder with optional Dapper support."
     github_url: "https://github.com/amir734jj/sql-query-builder-aot"
+    code_language: "csharp"
+    code_example: |
+      var queryBuilder = new SqlQueryBuilder(new PostgreSqlDialect());
+      var query = queryBuilder.CreateSelect<User>()
+          .Select(user => user.Id, user => user.Name)
+          .Where(user => user.Name, WhereOperator.Like, "Ada%")
+          .OrderBy(user => user.Id)
+          .Build();
+      // SELECT "Id", "Name" FROM "Users" WHERE "Name" LIKE @p0 ORDER BY "Id" ASC
 
   - name: "MIPS Simulator"
     description: "A MIPS architecture simulator written in .NET for executing MIPS assembly programs."
     github_url: "https://github.com/amir734jj/mips-simulator"
+    code_language: "mipsasm"
+    code_example: |
+      .data
+      greeting: .asciiz "Hello, MIPS!\n"
+
+      .text
+      main:
+          li   $v0, 4
+          la   $a0, greeting
+          syscall
+
+          li   $v0, 10
+          syscall
 
   - name: "EF Core Repository"
     description: "A generic repository pattern implementation for Entity Framework Core."
     github_url: "https://github.com/amir734jj/ef-core-repository"
+    code_language: "csharp"
+    code_example: |
+      services.AddEfRepository<AppDbContext>(options => options
+          .Profile(Assembly.GetExecutingAssembly()));
+
+      IEfRepository repo = serviceProvider.GetRequiredService<IEfRepository>();
+      IBasicCrud<User> users = repo.For<User>();
+
+      await users.Save(new[] { new User { Name = "Ada" } });
+      var all = await users.GetAll();
+      var ada = await users.Get(u => u.Name == "Ada");
 
   - name: "Stream Ripper"
     description: "A tool for capturing and saving IceCast audio streams."
     github_url: "https://github.com/amir734jj/Stream-ripper"
+    code_language: "csharp"
+    code_example: |
+      var streamRipper = StreamRipperFactory.New(new StreamRipperOptions
+      {
+          Url = new Uri("http://stream.radiojavan.com/radiojavan"),
+          MaxBufferSize = 10 * 1000000
+      });
+
+      streamRipper.SongChangedEventHandlers += async (_, arg) =>
+      {
+          var filename = $"{arg.SongInfo.SongMetadata}.mp3";
+          await arg.SongInfo.Stream.ToFileStream($@"\Music\ripped\{filename}");
+      };
+
+      streamRipper.Start();
 
   - name: "Voice Transfer"
     description: "A covert data-over-audio tool that uses FSK modulation and the Goertzel algorithm to send files and text as audio tones disguised as phone line noise."
     github_url: "https://github.com/amir734jj/voice-transfer"
+    code_language: "bash"
+    code_example: |
+      # Send a file to a WAV (or speakers)
+      VoiceTransfer send -f secret.txt -o output.wav --password mypassword
+
+      # Decode it on the receiving end
+      VoiceTransfer receive -i output.wav -o received.txt --password mypassword
 
   - name: "Shoutcast Directory Crawler"
     description: "A crawler for discovering and indexing Shoutcast radio station directories."
     github_url: "https://github.com/amir734jj/shoutcast-directory-crawler"
+    code_language: "bash"
+    code_example: |
+      npm install
+      npm start
+
+      # Writes shoutcast-directory.json grouped by genre
+      # Download a station's m3u with its ID:
+      # http://yp.shoutcast.com/sbin/tunein-station.m3u?id=99241165
 
   - name: "Custom Malloc"
     description: "A custom experimental memory allocation library for C."
     github_url: "https://github.com/amir734jj/custom-malloc"
+    code_language: "c"
+    code_example: |
+      #include "custom_malloc.h"
+
+      int main(void)
+      {
+          int *values = custom_malloc(10 * sizeof(int));
+          values = custom_realloc(values, 20 * sizeof(int));
+          custom_free(values);
+          return 0;
+      }
+
+  - name: "C# Lexer"
+    description: "A simple lexer written in C# with a fluent builder API for tokens, ambiguity resolution, and grammar nodes."
+    github_url: "https://github.com/amir734jj/csharp-lexer"
+    code_language: "csharp"
+    code_example: |
+      var lexer = LexerBuilder.New<BaseNode>()
+          .Init()
+          .WithAmbiguityResolverEnum(AmbiguityResolverEnum.FirstMatch)
+          .NilNode(() => new NilNode())
+          .WithHandler(new Regex("[\\d]+"), opt =>
+          {
+              opt.Yield(opt.Buffer, new NumericNode { Value = decimal.Parse(opt.Buffer) });
+          })
+          .WithHandler(new Regex("[+-\\/*]"), opt =>
+          {
+              opt.Yield(opt.Buffer, new OpNode { Operator = opt.Buffer[0] });
+          })
+          .WithHandler(new Regex("[\\s]+"), opt => opt.Dispose(opt.Buffer))
+          .WithHandler(new Regex("[\\w]+"), opt => opt.SetBuffer(string.Empty))
+          .WithHandler(new Regex("$"), opt => opt.Stop())
+          .FinalizeHandlers()
+          .Build();
+
+      var nodes = lexer.Process("12 * 23 + 34 / 45 - 56".ToMemoryStream());
+
+  - name: "Go Lexer"
+    description: "A simple Go lexer that tokenizes input with regular expressions and a greedy longest-match strategy."
+    github_url: "https://github.com/amir734jj/go-lexer"
+    code_language: "go"
+    code_example: |
+      var lexer func(text string) ([]Token, error) = NewLexer().
+          Add(Token{Name: "NUMBER", Pattern: "^[0-9]+$"}).
+          Add(Token{Name: "PLUS", Pattern: "^\\+$"}).
+          Add(Token{Name: "SPACE", Pattern: "^\\s+$", Ignore: true}).
+          Build()
+
+      str := "1 + 2"
+      tokens, err := lexer(str)

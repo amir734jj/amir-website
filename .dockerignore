@@ -1,6 +1,7 @@
 **/bin/
 **/obj/
 **/dist/
+**/github-stats.json
 .git/
 .github/
 .vscode/

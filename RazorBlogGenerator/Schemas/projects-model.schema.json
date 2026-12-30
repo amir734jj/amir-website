@@ -23,6 +23,18 @@
             "string"
           ]
         },
+        "github_urls": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "languages": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
         "website_url": {
           "type": [
             "null",
@@ -48,6 +60,30 @@
         },
         "github_url": {
           "type": "string"
+        },
+        "github_urls": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "languages": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "code_example": {
+          "type": [
+            "null",
+            "string"
+          ]
+        },
+        "code_language": {
+          "type": [
+            "null",
+            "string"
+          ]
         }
       }
     },

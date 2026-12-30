@@ -2,3 +2,4 @@
 model: IndexModel
 template: Index.cshtml
 title: "Blog Posts"
+max_tags: 8

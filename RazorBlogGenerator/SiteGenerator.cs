@@ -7,9 +7,13 @@ using AngleSharp.Html;
 using AngleSharp.Html.Parser;
 using Markdig;
 using ImageMagick;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Converters;
+using Newtonsoft.Json.Serialization;
 using PeachPDF;
 using RazorBlogGenerator.MarkdownExtensions;
 using RazorBlogGenerator.Models;
+using RazorBlogGenerator.Models.CV;
 using RazorLight;
 using Serilog;
 using YamlDotNet.Serialization;
@@ -61,6 +65,9 @@ public static partial class SiteGenerator
         string distDir)
     {
         var engine = GetEngine(templatesDir);
+        var githubStatsPath = Path.Combine(dataDir, "projects", GitHubStatsStore.FileName);
+        await GitHubStatsStore.EnsureFreshAsync(dataDir, githubStatsPath);
+        var githubStats = GitHubStatsStore.Load(githubStatsPath);
 
         if (Directory.Exists(distDir))
         {
@@ -88,7 +95,13 @@ public static partial class SiteGenerator
         // Render all pages, then write in parallel
         var renderTasks = pages.Select(async page =>
         {
-            var context = new RenderContext { Page = page, AllPages = pages, Site = siteConfig };
+            var context = new RenderContext
+            {
+                Page = page,
+                AllPages = pages,
+                Site = siteConfig,
+                GitHubStats = githubStats
+            };
             var bodyHtml = await engine.CompileRenderAsync(page.Template, context);
 
             var layoutContext = new RenderContext
@@ -96,6 +109,7 @@ public static partial class SiteGenerator
                 Page = page,
                 AllPages = pages,
                 Site = siteConfig,
+                GitHubStats = githubStats,
                 BodyHtml = bodyHtml
             };
             var fullHtml = await engine.CompileRenderAsync("Layout.cshtml", layoutContext);
@@ -133,6 +147,7 @@ public static partial class SiteGenerator
                     Page = page,
                     AllPages = pages,
                     Site = siteConfig,
+                    GitHubStats = githubStats,
                     IsPdf = true
                 };
                 var bodyHtml = await engine.CompileRenderAsync(page.Template, context);
@@ -141,6 +156,7 @@ public static partial class SiteGenerator
                     Page = page,
                     AllPages = pages,
                     Site = siteConfig,
+                    GitHubStats = githubStats,
                     BodyHtml = bodyHtml,
                     IsPdf = true
                 };
@@ -150,8 +166,41 @@ public static partial class SiteGenerator
                     PageSize = PageSize.Letter,
                     PageOrientation = PageOrientation.Portrait,
                     EnableTaggedPdf = true,
-                    AllowLocalFileAccess = false
+                    AllowLocalFileAccess = false,
+                    DefaultLanguage = "en-US",
+                    EnableXmpMetadata = true,
+                    Metadata = CreatePdfMetadata(page, siteConfig)
                 };
+
+                if (page is ResumeModel resume)
+                {
+                    var json = JsonConvert.SerializeObject(new
+                    {
+                        resume.Name,
+                        resume.Description,
+                        resume.Tagline,
+                        resume.Contact,
+                        resume.Education,
+                        resume.Skills,
+                        resume.Experience,
+                        resume.Honors,
+                        resume.Activities,
+                        resume.WorkAuthorization
+                    }, new JsonSerializerSettings
+                    {
+                        Formatting = Formatting.Indented,
+                        NullValueHandling = NullValueHandling.Ignore,
+                        ContractResolver = new CamelCasePropertyNamesContractResolver(),
+                        Converters = { new StringEnumConverter() }
+                    });
+                    config.Attachments.Add(new PdfAttachment
+                    {
+                        FileName = Path.GetFileNameWithoutExtension(pdf.Output) + ".json",
+                        Data = Encoding.UTF8.GetBytes(json),
+                        MimeType = "application/json",
+                        Description = "Machine-readable CV data"
+                    });
+                }
 
                 var generator = new PdfGenerator();
                 foreach (var fontFile in pdf.FontFiles)
@@ -278,6 +327,38 @@ public static partial class SiteGenerator
             new UTF8Encoding(false));
     }
 
+    private static PdfDocumentMetadata CreatePdfMetadata(ContentPage page, SiteConfig siteConfig)
+    {
+        var metadata = new PdfDocumentMetadata
+        {
+            Title = page.Title,
+            Author = siteConfig.FooterText,
+            Creator = "RazorBlogGenerator",
+            CreationDate = DateTimeOffset.UtcNow
+        };
+
+        if (page is ResumeModel resume)
+        {
+            metadata.Author = resume.Name;
+            metadata.Subject = resume.Description;
+            metadata.Keywords = BuildResumeKeywords(resume);
+        }
+
+        return metadata;
+    }
+
+    private static string BuildResumeKeywords(ResumeModel resume)
+    {
+        var terms = new List<string> { "CV", "Resume", resume.Name };
+        terms.AddRange(resume.Tagline.Split('·', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries));
+        terms.AddRange(resume.Skills
+            .SelectMany(skill => skill.Value.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+            .Select(value => value.StartsWith("and ", StringComparison.OrdinalIgnoreCase) ? value[4..] : value)
+            .Select(value => value.TrimEnd('.'))
+            .Where(value => value.Length > 0));
+        return string.Join(", ", terms.Distinct(StringComparer.OrdinalIgnoreCase));
+    }
+
     private static string ResolvePageAssetPath(string dataDir, ContentPage page, string relativePath)
     {
         if (Path.IsPathRooted(relativePath))
@@ -391,7 +472,8 @@ public static partial class SiteGenerator
         foreach (var file in Directory.GetFiles(dataDir, "*", SearchOption.AllDirectories))
         {
             var ext = Path.GetExtension(file).ToLowerInvariant();
-            if (YamlExtensions.Contains(ext) || ContentExtensions.Contains(ext))
+            if (YamlExtensions.Contains(ext) || ContentExtensions.Contains(ext) ||
+                Path.GetFileName(file).Equals(GitHubStatsStore.FileName, StringComparison.OrdinalIgnoreCase))
             {
                 continue;
             }

@@ -1,3 +1,4 @@
+using System.Globalization;
 using NJsonSchema;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
@@ -126,14 +127,28 @@ public static class YamlValidator
             return new JValue(value);
         }
 
-        return value switch
+        if (value is "true" or "True" or "TRUE")
         {
-            // Plain scalars: coerce only the types the schemas actually use.
-            "true" or "True" or "TRUE" => new JValue(true),
-            "false" or "False" or "FALSE" => new JValue(false),
-            "null" or "Null" or "NULL" or "~" => JValue.CreateNull(),
-            _ => new JValue(value)
-        };
+            return new JValue(true);
+        }
+
+        if (value is "false" or "False" or "FALSE")
+        {
+            return new JValue(false);
+        }
+
+        if (value is "null" or "Null" or "NULL" or "~")
+        {
+            return JValue.CreateNull();
+        }
+
+        // Plain scalars: coerce only the types the schemas actually use.
+        if (long.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var integer))
+        {
+            return new JValue(integer);
+        }
+
+        return new JValue(value);
     }
 
     private static int ValidateYamlAgainstSchema(string file, string yaml, JsonSchema schema)

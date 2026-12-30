@@ -11,6 +11,16 @@ public static partial class SiteHelpers
             ? parsed.ToString("MMM d, yyyy", CultureInfo.InvariantCulture)
             : date;
 
+    public static string FormatMonthYear(string? date) =>
+        DateTime.TryParse(date, CultureInfo.InvariantCulture, DateTimeStyles.None, out var parsed)
+            ? parsed.ToString("MMM yyyy", CultureInfo.InvariantCulture)
+            : date ?? string.Empty;
+
+    public static string FormatCommitCount(int commits) =>
+        commits == 1
+            ? "1 commit"
+            : $"{commits.ToString("N0", CultureInfo.InvariantCulture)} commits";
+
     public static int ReadTimeMinutes(string? html)
     {
         if (string.IsNullOrEmpty(html))

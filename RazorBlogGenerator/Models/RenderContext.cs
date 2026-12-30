@@ -7,6 +7,21 @@ public class RenderContext
     public required SiteConfig Site { get; init; }
     public string BodyHtml { get; init; } = string.Empty;
     public bool IsPdf { get; init; }
+    public IReadOnlyDictionary<string, GitHubRepositoryStats> GitHubStats { get; init; } =
+        new Dictionary<string, GitHubRepositoryStats>(StringComparer.OrdinalIgnoreCase);
+
+    private ProjectsViewModel? _projectsViewModel;
+    public ProjectsViewModel ProjectsPage => _projectsViewModel ??= ProjectsViewModel.Create(
+        Page as ProjectsModel ?? throw new InvalidOperationException("ProjectsPage is only available for ProjectsModel pages."),
+        this);
+
+    private IndexViewModel? _indexViewModel;
+    public IndexViewModel IndexPage => _indexViewModel ??= IndexViewModel.Create(
+        Page as IndexModel ?? throw new InvalidOperationException("IndexPage is only available for IndexModel pages."),
+        this);
+
+    public GitHubRepositoryStats? GetRepositoryStats(string? githubUrl) =>
+        GitHubStatsStore.Find(GitHubStats, githubUrl);
 
     public IReadOnlyList<PostModel> GetAllDescendants()
     {

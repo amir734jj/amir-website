@@ -1,60 +1,51 @@
 @inherits RazorLight.TemplatePage<RenderContext>
-@using RazorBlogGenerator
 @using RazorBlogGenerator.Models
 @model RenderContext
 @{
-    var children = Model.GetAllDescendants();
-    var typedModel = Model.Page as IndexModel;
-    var description = typedModel?.Description;
-    var basePath = Model.Page.Route;
-    var allTags = children
-        .SelectMany(c => c.Tags)
-        .Distinct(StringComparer.OrdinalIgnoreCase)
-        .OrderBy(t => t, StringComparer.OrdinalIgnoreCase)
-        .ToList();
+    var page = Model.IndexPage;
 }
 
-<h1 class="h2 mb-4">@Model.Page.Title</h1>
+<h1 class="h2 mb-4">@page.Title</h1>
 
-@if (!string.IsNullOrEmpty(description))
+@if (page.HasDescription)
 {
-  <p class="lead text-secondary mb-5">@Raw(description.Replace(Environment.NewLine, "<br />"))</p>
+  <p class="lead text-secondary mb-5">@Raw(page.DescriptionHtml)</p>
 }
 
-@if (children.Count == 0)
+@if (!page.HasPosts)
 {
   <p class="text-muted">No content yet.</p>
 }
 else
 {
-  @if (allTags.Count > 0)
+  @if (page.HasTags)
   {
     <div class="d-flex flex-wrap gap-2 mb-3" role="group" aria-label="Filter posts by tag">
       <button type="button" class="btn btn-sm btn-outline-secondary active" data-tag-filter="all" aria-pressed="true">All</button>
-      @foreach (var tag in allTags)
+      @foreach (var tag in page.Tags)
       {
         <button type="button" class="btn btn-sm btn-outline-secondary" data-tag-filter="@tag" aria-pressed="false">@tag</button>
       }
     </div>
   }
 
-  @foreach (var child in children)
+  @foreach (var post in page.Posts)
   {
-    <div class="card mb-3" data-post-tags="@string.Join("|", child.Tags)">
+    <div class="card mb-3" data-post-tags="@post.DataTags">
       <div class="card-body">
         <p class="text-muted small mb-1">
-          <time datetime="@child.PublishedOn">@SiteHelpers.FormatDate(child.PublishedOn)</time>
+          <time datetime="@post.PublishedOn">@post.PublishedLabel</time>
           <span aria-hidden="true">&middot;</span>
-          <span>@SiteHelpers.ReadTimeMinutes(child.RenderedHtml) min read</span>
+          <span>@post.ReadTimeLabel</span>
         </p>
-        <h2 class="h5"><a href="@child.Route" class="text-decoration-none">@child.Title</a></h2>
-        <p class="card-text text-secondary">@child.Excerpt</p>
-        @if (child.Tags.Count > 0)
+        <h2 class="h5"><a href="@post.Route" class="text-decoration-none">@post.Title</a></h2>
+        <p class="card-text text-secondary">@post.Excerpt</p>
+        @if (post.HasTags)
         {
           <div class="mt-2">
-            @foreach (var tag in child.Tags)
+            @foreach (var tag in post.Tags)
             {
-              <a class="badge bg-secondary text-decoration-none me-1" href="@SiteHelpers.TagHref(basePath, tag)">@tag</a>
+              <a class="badge bg-secondary text-decoration-none me-1" href="@tag.Href">@tag.Name</a>
             }
           </div>
         }

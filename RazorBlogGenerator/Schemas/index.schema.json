@@ -77,6 +77,10 @@
         },
         "hidden": {
           "type": "boolean"
+        },
+        "max_tags": {
+          "type": "integer",
+          "format": "int32"
         }
       }
     }
